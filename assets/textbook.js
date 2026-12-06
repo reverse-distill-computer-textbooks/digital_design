@@ -11,6 +11,8 @@ const textbook = (() => {
   const viewport = document.querySelector("#textbook-viewport");
   const sheet = document.querySelector("#textbook-sheet");
   const vendor = new URL("vendor/pdfjs/", document.currentScript.src);
+  // The project site publishes the guide, not the copyrighted source PDFs.
+  const publishedOnPages = location.hostname.endsWith(".github.io");
   const documents = new Map();
   let pdfLibrary;
   let catalog;
@@ -184,6 +186,7 @@ const textbook = (() => {
   resize.observe(viewport);
 
   async function init() {
+    if (publishedOnPages) return;
     try {
       const response = await fetch("data/textbooks.json");
       if (!response.ok) return;
