@@ -180,7 +180,6 @@ main { min-width: 0; min-height: calc(100dvh - var(--header-height)); padding: 2
 .languages a:hover { background: #e5eee7; }
 .languages a[aria-current="page"] { background: #d6eadf; border-color: #397e6c; color: #124d41; }
 .reading-layout { display: grid; grid-template-columns: minmax(0, 1fr); }
-.reading-layout:has(.outline:not([hidden])) { grid-template-columns: minmax(0, 1fr) minmax(9rem, 12rem); gap: clamp(1.3rem, 3vw, 3rem); }
 .document {
   min-width: 0;
   max-width: 60rem;
@@ -210,23 +209,9 @@ main { min-width: 0; min-height: calc(100dvh - var(--header-height)); padding: 2
 .document tr:last-child td { border-bottom: 0; }
 .document code { font-family: Consolas, "Courier New", monospace; }
 .document :not(pre) > code { padding: .08em .28em; border-radius: .23em; background: #e7ede7; color: #17473e; font-size: .91em; }
-.outline {
-  position: sticky;
-  align-self: start;
-  top: calc(var(--header-height) + 1.4rem);
-  max-height: calc(100dvh - var(--header-height) - 2rem);
-  overflow: auto;
-  margin-top: 1.6rem;
-  border-left: 1px solid var(--line);
-  padding: .1rem 0 .2rem .9rem;
-  font-size: .81rem;
-}
-.outline p { margin: 0 0 .65rem; font-weight: 700; }
-.outline ul { list-style: none; margin: 0; padding: 0; }
-.outline li { margin-block: .48rem; }
-.outline .subheading { margin-left: .72rem; }
-.outline a { text-decoration: none; color: var(--quiet); }
-.outline a:hover { text-decoration: underline; color: var(--accent); }
+.library .page-outline { margin: .1rem 0 .35rem .9rem; padding: 0 0 0 .55rem; border-left: 1px solid #3b5a6b; }
+.library .page-outline a { padding: .3rem .5rem; font-size: .78rem; color: #b7cbd5; }
+.library .page-outline .subheading { margin-left: .6rem; }
 .status { width: min(100%, 77rem); margin: .3rem auto; color: var(--quiet); font-size: .89rem; }
 .status:empty { display: none; }
 
@@ -249,7 +234,6 @@ main { min-width: 0; min-height: calc(100dvh - var(--header-height)); padding: 2
   padding: 1.15rem clamp(.8rem, 2.4vw, 2.8rem);
 }
 .workspace:has(.textbook:not([hidden])) .notes-pane:focus-visible { outline-offset: -3px; }
-.workspace:has(.textbook:not([hidden])) .outline { top: 1.15rem; }
 .workspace:has(.textbook:not([hidden])) .document table { min-width: 24rem; }
 .textbook {
   display: grid;
@@ -322,10 +306,6 @@ main { min-width: 0; min-height: calc(100dvh - var(--header-height)); padding: 2
 .token.function, .token.class-name { color: #8be3d5; }
 .token.operator, .token.punctuation { color: #a8ccdf; }
 
-@media (max-width: 66rem) {
-  .reading-layout:has(.outline:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
-  .outline { display: none; }
-}
 @media (max-width: 45rem) {
   .workspace { display: block; }
   .topbar { padding-inline: .95rem; gap: .8rem; }

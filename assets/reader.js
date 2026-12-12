@@ -21,7 +21,6 @@ const ui = {
   notes: document.querySelector("#notes-pane"),
   location: document.querySelector("#location"),
   article: document.querySelector("#document"),
-  outline: document.querySelector("#outline"),
   tabs: document.querySelector("#languages"),
   original: document.querySelector("#toggle-textbook"),
   copy: document.querySelector("#copy"),
@@ -32,6 +31,7 @@ let selectedPath;
 let revision = 0;
 let currentSource = "";
 let openBeforeFilter;
+let pageOutline;
 let readingAnchor = "";
 let lastReadingScroll;
 let pendingReadingScroll;
@@ -92,6 +92,20 @@ function fileIsSelected(entry, path) {
   return entry.path === path || entry.pair?.some(member => member.path === path);
 }
 
+// "On this page": the headings of the selected note, listed under it in the library navigation.
+function drawPageOutline(path) {
+  const list = element("ul", null, "page-outline");
+  list.setAttribute("aria-label", "On this page");
+  for (const heading of pageOutline.headings) {
+    const item = element("li", null, heading.level === 3 ? "subheading" : "");
+    const link = element("a", heading.label);
+    link.href = route(path, heading.id);
+    item.append(link);
+    list.append(item);
+  }
+  return list;
+}
+
 function drawLibrary(path) {
   const query = ui.filter.value.trim().toLowerCase();
   const current = new Map([...ui.navigation.querySelectorAll("details")].map(node => [node.dataset.group, node.open]));
@@ -119,6 +133,7 @@ function drawLibrary(path) {
       link.href = route(active ? path : entry.path);
       if (active) link.setAttribute("aria-current", "page");
       item.append(link);
+      if (active && pageOutline?.path === path && pageOutline.headings.length) item.append(drawPageOutline(path));
       list.append(item);
     }
     details.append(list);
@@ -228,7 +243,7 @@ function renderMarkdown(source, path) {
   template.innerHTML = markdown.parse(source);
   const fragment = template.content;
   const ids = new Set([...fragment.querySelectorAll("[id]")].map(node => node.id));
-  const outline = element("ul");
+  const headings = [];
   for (const heading of fragment.querySelectorAll("h1, h2, h3, h4, h5, h6")) {
     const label = heading.textContent;
     const base = slug(label) || "section";
@@ -237,11 +252,7 @@ function renderMarkdown(source, path) {
     ids.add(id);
     heading.id = id;
     if (!["H2", "H3"].includes(heading.tagName)) continue;
-    const item = element("li", null, heading.tagName === "H3" ? "subheading" : "");
-    const link = element("a", label);
-    link.href = route(path, id);
-    item.append(link);
-    outline.append(item);
+    headings.push({ label, id, level: heading.tagName === "H3" ? 3 : 2 });
   }
   for (const table of fragment.querySelectorAll("table")) {
     const wrapper = element("div", null, "table-wrap");
@@ -258,8 +269,8 @@ function renderMarkdown(source, path) {
   }
   rewriteLinks(fragment, path);
   ui.article.replaceChildren(fragment);
-  ui.outline.replaceChildren(element("p", "On this page"), outline);
-  ui.outline.hidden = !outline.childElementCount;
+  pageOutline = { path, headings };
+  drawLibrary(path);
 }
 
 function renderCode(source, entry) {
@@ -363,7 +374,7 @@ function resetDocument() {
   ui.article.replaceChildren();
   ui.article.classList.remove("code-document");
   ui.article.removeAttribute("aria-busy");
-  ui.outline.hidden = true;
+  pageOutline = undefined;
   ui.tabs.hidden = true;
   ui.copy.hidden = true;
   ui.copy.textContent = "Copy code";
